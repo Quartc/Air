@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="hero">
+    <h1>Аренда вещей для любых задач</h1>
+    <p>Большой выбор качественных товаров по воздуханским ценам!</p>
+</div>
+
+<h2><i class="fas fa-tags"></i> Популярные товары</h2>
+<div class="items-grid">
+    {% for item in items %}
+    <div class="item-card" data-id="{{ item.id }}">
+        <div class="item-image-wrapper">
+            {% if item.photo %}
+                <img src="{{ url_for('static', filename='uploads/' + item.photo) }}" alt="{{ item.name }}" class="item-image">
+            {% else %}
+                <div class="item-image" style="display: flex; align-items: center; justify-content: center; background: #f0f0f0;">
+                    <i class="fas fa-image" style="font-size: 3rem; color: #ccc;"></i>
+                </div>
+            {% endif %}
+        </div>
+        <div class="item-info">
+            <h3 class="item-title">{{ item.name }}</h3>
+            <div class="item-price">{{ "{:,.0f}".format(item.price) }} ₽ <span style="font-size: 0.875rem; color: #666;">/ сутки</span></div>
+            <span class="item-stock">
+                <i class="fas fa-check-circle"></i> В наличии: {{ item.quantity }} шт.
+            </span>
+            <div class="quantity-selector">
+                <input type="number" class="quantity-input" id="qty_{{ item.id }}" value="1" min="1" max="{{ item.quantity }}" step="1">
+                <button class="btn-add" onclick="addToCart({{ item.id }})">
+                    <i class="fas fa-cart-plus"></i> В корзину
+                </button>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<script>
+function addToCart(itemId) {
+    const quantity = document.getElementById(`qty_${itemId}`).value;
+    
+    fetch(`/api/add_to_cart/${itemId}`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ quantity: parseInt(quantity) })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showToast('Товар добавлен в корзину!', 'success');
+            document.getElementById('cartCount').textContent = data.cart_count;
+        } else {
+            showToast(data.error || 'Ошибка при добавлении', 'error');
+        }
+    })
+    .catch(error => {
+        showToast('Произошла ошибка', 'error');
+    });
+}
+</script>
+{% endblock %}

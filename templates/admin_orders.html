@@ -1,0 +1,311 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+    .page-header {
+        margin-bottom: 2rem;
+    }
+    
+    .page-header h1 {
+        font-size: 1.875rem;
+        font-weight: 700;
+        color: var(--primary-color);
+        margin-bottom: 0.5rem;
+    }
+    
+    .page-header p {
+        color: var(--gray-600);
+    }
+    
+    .order-card {
+        background: var(--white);
+        border: 1px solid var(--gray-300);
+        border-radius: 1rem;
+        padding: 1.5rem;
+        margin-bottom: 1.5rem;
+        transition: all 0.3s;
+    }
+    
+    .order-card:hover {
+        box-shadow: var(--shadow-md);
+        border-color: var(--accent-color);
+    }
+    
+    .order-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1rem;
+        padding-bottom: 0.75rem;
+        border-bottom: 2px solid var(--gray-300);
+    }
+    
+    .order-number {
+        font-weight: 700;
+        color: var(--primary-color);
+        font-size: 1.125rem;
+    }
+    
+    .order-date {
+        color: var(--gray-500);
+        font-size: 0.75rem;
+    }
+    
+    .order-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.375rem;
+        padding: 0.25rem 0.75rem;
+        border-radius: 9999px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        margin-left: 0.75rem;
+    }
+    
+    .status-pending {
+        background: #fff3e0;
+        color: var(--warning-color);
+    }
+    
+    .status-confirmed {
+        background: #e6f7ed;
+        color: var(--success-color);
+    }
+    
+    .status-cancelled {
+        background: #fee;
+        color: var(--danger-color);
+    }
+    
+    .order-info-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1rem;
+        margin-bottom: 1rem;
+        padding: 1rem;
+        background: var(--gray-100);
+        border-radius: 0.75rem;
+    }
+    
+    .info-item {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.875rem;
+    }
+    
+    .info-item i {
+        width: 20px;
+        color: var(--accent-color);
+    }
+    
+    .items-table {
+        width: 100%;
+        margin: 1rem 0;
+        border-collapse: collapse;
+    }
+    
+    .items-table th {
+        text-align: left;
+        padding: 0.75rem;
+        background: var(--gray-100);
+        font-weight: 600;
+        font-size: 0.75rem;
+        color: var(--gray-700);
+        border-bottom: 1px solid var(--gray-300);
+    }
+    
+    .items-table td {
+        padding: 0.75rem;
+        border-bottom: 1px solid var(--gray-300);
+        font-size: 0.875rem;
+    }
+    
+    .items-table tr:last-child td {
+        border-bottom: none;
+    }
+    
+    .order-total {
+        text-align: right;
+        padding-top: 1rem;
+        margin-top: 1rem;
+        border-top: 1px solid var(--gray-300);
+        font-size: 1rem;
+    }
+    
+    .order-total strong {
+        font-size: 1.25rem;
+        color: var(--accent-color);
+    }
+    
+    .order-actions {
+        margin-top: 1rem;
+        display: flex;
+        gap: 0.75rem;
+        justify-content: flex-end;
+    }
+    
+    .btn-sm {
+        padding: 0.375rem 0.75rem;
+        font-size: 0.75rem;
+    }
+</style>
+
+<div class="page-header">
+    <h1><i class="fas fa-shopping-cart"></i> Управление заказами</h1>
+    <p>Просмотр, подтверждение и отмена заказов клиентов</p>
+</div>
+
+<div class="quick-actions" style="margin-bottom: 2rem;">
+    <a href="/admin" class="btn btn-outline">
+        <i class="fas fa-arrow-left"></i> Назад в панель
+    </a>
+</div>
+
+<!-- Статистика -->
+<div class="stats-grid" style="margin-bottom: 2rem;">
+    <div class="stat-card">
+        <div class="stat-number">{{ orders|selectattr('status', 'equalto', 'pending')|list|length }}</div>
+        <div class="stat-label">Ожидают подтверждения</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-number">{{ orders|selectattr('status', 'equalto', 'confirmed')|list|length }}</div>
+        <div class="stat-label">Подтвержденных</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-number">{{ orders|selectattr('status', 'equalto', 'cancelled')|list|length }}</div>
+        <div class="stat-label">Отмененных</div>
+    </div>
+</div>
+
+<!-- Список заказов -->
+{% if orders %}
+    {% for order in orders %}
+    <div class="order-card">
+        <div class="order-header">
+            <div>
+                <span class="order-number">Заказ #{{ order.id }}</span>
+                <span class="order-status status-{{ order.status }}">
+                    {% if order.status == 'pending' %}
+                        <i class="fas fa-hourglass-half"></i> Ожидает подтверждения
+                    {% elif order.status == 'confirmed' %}
+                        <i class="fas fa-check-circle"></i> Подтвержден
+                    {% else %}
+                        <i class="fas fa-times-circle"></i> Отменен
+                    {% endif %}
+                </span>
+            </div>
+            <div class="order-date">
+                <i class="fas fa-calendar-alt"></i> {{ order.created_at[:16] }}
+                {% if order.confirmed_at %}
+                    <br><small>Подтвержден: {{ order.confirmed_at[:16] }}</small>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="order-info-grid">
+            <div class="info-item">
+                <i class="fas fa-user"></i>
+                <span><strong>Клиент:</strong> {{ order.full_name }}</span>
+            </div>
+            <div class="info-item">
+                <i class="fas fa-phone"></i>
+                <span><strong>Телефон:</strong> {{ order.phone }}</span>
+            </div>
+            {% if order.email %}
+            <div class="info-item">
+                <i class="fas fa-envelope"></i>
+                <span><strong>Email:</strong> {{ order.email }}</span>
+            </div>
+            {% endif %}
+            {% if order.comment %}
+            <div class="info-item">
+                <i class="fas fa-comment"></i>
+                <span><strong>Комментарий:</strong> {{ order.comment }}</span>
+            </div>
+            {% endif %}
+        </div>
+        
+        <!-- Таблица товаров в заказе -->
+        <h4 style="margin: 1rem 0 0.5rem 0;">
+            <i class="fas fa-boxes"></i> Состав заказа:
+        </h4>
+        
+        {% if order.items_list and order.items_list|length > 0 %}
+        <table class="items-table">
+            <thead>
+                <tr>
+                    <th>Фото</th>
+                    <th>Товар</th>
+                    <th>Цена за шт.</th>
+                    <th>Количество</th>
+                    <th>Сумма</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in order.items_list %}
+                <tr>
+                    <td style="width: 60px;">
+                        {% if item.image %}
+                            <img src="/static/uploads/{{ item.image }}" style="width: 50px; height: 50px; object-fit: cover; border-radius: 0.5rem;">
+                        {% else %}
+                            <div style="width: 50px; height: 50px; background: var(--gray-300); border-radius: 0.5rem; display: flex; align-items: center; justify-content: center;">
+                                <i class="fas fa-image"></i>
+                            </div>
+                        {% endif %}
+                    </td>
+                    <td><strong>{{ item.name }}</strong></td>
+                    <td>{{ "{:,.0f}".format(item.price) }} ₽</td>
+                    <td>{{ item.quantity }} шт.</td>
+                    <td><strong>{{ "{:,.0f}".format(item.total) }} ₽</strong></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        
+        <div class="order-total">
+            <strong>Итого по заказу:</strong> 
+            <strong style="font-size: 1.25rem; color: var(--accent-color);">
+                {{ "{:,.0f}".format(order.total_price) }} ₽
+            </strong>
+        </div>
+        {% else %}
+        <div style="padding: 1rem; background: var(--gray-100); border-radius: 0.5rem; margin: 0.5rem 0;">
+            <i class="fas fa-info-circle"></i> Информация о товарах временно недоступна
+        </div>
+        {% endif %}
+        
+        {% if order.status == 'pending' %}
+        <div class="order-actions">
+            <a href="/admin/order/confirm/{{ order.id }}" class="btn btn-success btn-sm" 
+               onclick="return confirm('Подтвердить заказ #{{ order.id }}?\n\nПосле подтверждения количество товаров будет списано со склада.')">
+                <i class="fas fa-check"></i> Подтвердить заказ
+            </a>
+            <a href="/admin/order/cancel/{{ order.id }}" class="btn btn-danger btn-sm" 
+               onclick="return confirm('Отменить заказ #{{ order.id }}?')">
+                <i class="fas fa-times"></i> Отменить заказ
+            </a>
+        </div>
+        {% elif order.status == 'confirmed' %}
+        <div class="order-actions">
+            <span style="color: var(--success-color); font-size: 0.875rem;">
+                <i class="fas fa-check-circle"></i> Заказ подтвержден и обработан
+            </span>
+        </div>
+        {% elif order.status == 'cancelled' %}
+        <div class="order-actions">
+            <span style="color: var(--danger-color); font-size: 0.875rem;">
+                <i class="fas fa-times-circle"></i> Заказ отменен
+            </span>
+        </div>
+        {% endif %}
+    </div>
+    {% endfor %}
+{% else %}
+<div class="empty-state">
+    <i class="fas fa-inbox"></i>
+    <h3>Нет заказов</h3>
+    <p>Когда клиенты оформят заказы, они появятся здесь</p>
+</div>
+{% endif %}
+{% endblock %}

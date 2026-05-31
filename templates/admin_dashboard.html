@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+    .page-header {
+        margin-bottom: 2rem;
+    }
+    
+    .page-header h1 {
+        font-size: 1.875rem;
+        font-weight: 700;
+        color: var(--primary-color);
+        margin-bottom: 0.5rem;
+    }
+    
+    .page-header p {
+        color: var(--gray-600);
+    }
+    
+    .quick-actions {
+        display: flex;
+        gap: 1rem;
+        margin-bottom: 2rem;
+        flex-wrap: wrap;
+    }
+    
+    .recent-orders-section {
+        margin-top: 2rem;
+    }
+    
+    .section-title {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: var(--gray-900);
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+</style>
+
+<div class="page-header">
+    <h1><i class="fas fa-chart-line"></i> Панель управления</h1>
+    <p>Обзор состояния вашего бизнеса и управление заказами</p>
+</div>
+
+<div class="quick-actions">
+    <a href="/admin/items" class="btn btn-primary">
+        <i class="fas fa-plus"></i> Добавить товар
+    </a>
+    <a href="/admin/orders" class="btn btn-secondary">
+        <i class="fas fa-list"></i> Все заказы
+    </a>
+    <a href="/" class="btn btn-outline" target="_blank">
+        <i class="fas fa-store"></i> Перейти на сайт
+    </a>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-number">{{ items|length }}</div>
+        <div class="stat-label">Активных товаров</div>
+        <div style="margin-top: 0.5rem; font-size: 0.75rem; color: var(--gray-500);">
+            <i class="fas fa-box"></i> В каталоге
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-number">{{ pending_count }}</div>
+        <div class="stat-label">Ожидают подтверждения</div>
+        <div style="margin-top: 0.5rem; font-size: 0.75rem; color: var(--warning-color);">
+            <i class="fas fa-clock"></i> Требуют внимания
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-number">{{ confirmed_count }}</div>
+        <div class="stat-label">Подтвержденных заказов</div>
+        <div style="margin-top: 0.5rem; font-size: 0.75rem; color: var(--success-color);">
+            <i class="fas fa-check-circle"></i> Завершенные
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-number">{{ "{:,.0f}".format(total_revenue) }} ₽</div>
+        <div class="stat-label">Общая выручка</div>
+        <div style="margin-top: 0.5rem; font-size: 0.75rem; color: var(--accent-color);">
+            <i class="fas fa-ruble-sign"></i> По подтвержденным
+        </div>
+    </div>
+</div>
+
+<div class="recent-orders-section">
+    <div class="section-title">
+        <span><i class="fas fa-history"></i> Последние заказы</span>
+        <a href="/admin/orders" class="btn btn-sm btn-outline">Все заказы →</a>
+    </div>
+    
+    {% if orders %}
+        {% for order in orders[:5] %}
+        <div class="order-card">
+            <div class="order-header">
+                <div>
+                    <span class="order-number">Заказ #{{ order.id }}</span>
+                    <span class="order-status status-{{ order.status }}">
+                        {% if order.status == 'pending' %}
+                            <i class="fas fa-hourglass-half"></i> Ожидает
+                        {% elif order.status == 'confirmed' %}
+                            <i class="fas fa-check-circle"></i> Подтвержден
+                        {% else %}
+                            <i class="fas fa-times-circle"></i> Отменен
+                        {% endif %}
+                    </span>
+                </div>
+                <div class="order-date">
+                    <i class="fas fa-calendar-alt"></i> {{ order.created_at[:16] }}
+                </div>
+            </div>
+            <div class="order-info">
+                <p><i class="fas fa-user"></i> <strong>{{ order.full_name }}</strong></p>
+                <p><i class="fas fa-phone"></i> {{ order.phone }}</p>
+                <p><i class="fas fa-boxes"></i> 
+                    Для просмотра предметов перейдите в "Все заказы"
+                </p>
+            </div>
+            {% if order.status == 'pending' %}
+            <div class="order-actions">
+                <a href="/admin/order/confirm/{{ order.id }}" class="btn btn-success btn-sm" onclick="return confirm('Подтвердить заказ #{{ order.id }}? Количество товаров будет списано.')">
+                    <i class="fas fa-check"></i> Подтвердить заказ
+                </a>
+                <a href="/admin/order/cancel/{{ order.id }}" class="btn btn-danger btn-sm" onclick="return confirm('Отменить заказ #{{ order.id }}?')">
+                    <i class="fas fa-times"></i> Отменить
+                </a>
+            </div>
+            {% endif %}
+        </div>
+        {% endfor %}
+    {% else %}
+        <div class="empty-state">
+            <i class="fas fa-inbox"></i>
+            <h3>Нет заказов</h3>
+            <p>Когда появятся новые заказы, они отобразятся здесь</p>
+        </div>
+    {% endif %}
+</div>
+
+{% if items %}
+<div style="margin-top: 2rem;">
+    <div class="section-title">
+        <span><i class="fas fa-boxes"></i> Товары в каталоге</span>
+        <a href="/admin/items" class="btn btn-sm btn-outline">Управление →</a>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1rem;">
+        {% for item in items[:4] %}
+        <div style="background: var(--white); border: 1px solid var(--gray-300); border-radius: 0.5rem; padding: 1rem; display: flex; align-items: center; gap: 1rem;">
+            {% if item.photo %}
+                <img src="/static/uploads/{{ item.photo }}" style="width: 50px; height: 50px; object-fit: cover; border-radius: 0.5rem;">
+            {% else %}
+                <div style="width: 50px; height: 50px; background: var(--gray-300); border-radius: 0.5rem; display: flex; align-items: center; justify-content: center;">
+                    <i class="fas fa-image"></i>
+                </div>
+            {% endif %}
+            <div>
+                <div style="font-weight: 600; font-size: 0.875rem;">{{ item.name }}</div>
+                <div style="font-size: 0.75rem; color: var(--gray-500);">В наличии: {{ item.quantity }} шт.</div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+{% endblock %}

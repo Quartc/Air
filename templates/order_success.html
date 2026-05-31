@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div style="text-align: center; padding: 4rem 2rem; background: white; border-radius: 1rem;">
+    <i class="fas fa-check-circle" style="font-size: 5rem; color: #10b981;"></i>
+    <h1 style="margin: 1rem 0;">Заказ успешно оформлен!</h1>
+    <p style="font-size: 1.2rem; color: #666;">Номер вашего заказа: <strong>#{{ order_id }}</strong></p>
+    <p style="margin: 1rem 0;">Администратор свяжется с вами для подтверждения в ближайшее время.</p>
+    <div style="margin-top: 2rem;">
+        <a href="/" class="btn btn-primary">
+            <i class="fas fa-home"></i> На главную
+        </a>
+    </div>
+</div>
+{% endblock %}

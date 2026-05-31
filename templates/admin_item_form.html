@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="form-card">
+    <div class="form-title">
+        <i class="fas {% if item %}fa-edit{% else %}fa-plus-circle{% endif %}"></i>
+        {% if item %}Редактирование товара{% else %}Добавление нового товара{% endif %}
+    </div>
+    
+    <form method="post" enctype="multipart/form-data">
+        <div class="form-group">
+            <label><i class="fas fa-tag"></i> Название товара *</label>
+            <input type="text" name="name" class="form-control" value="{{ item.name if item else '' }}" required 
+                   placeholder="Например: Профессиональная дрель">
+        </div>
+        
+        <div class="form-group">
+            <label><i class="fas fa-cubes"></i> Количество в наличии *</label>
+            <input type="number" name="quantity" class="form-control" value="{{ item.quantity if item else '0' }}" 
+                   min="0" required>
+            <small style="color: var(--gray-500);">Укажите доступное количество для аренды</small>
+        </div>
+        
+        <div class="form-group">
+            <label><i class="fas fa-ruble-sign"></i> Цена за сутки *</label>
+            <input type="number" name="price" class="form-control" value="{{ item.price if item else '0' }}" 
+                   step="0.01" min="0" required>
+            <small style="color: var(--gray-500);">Цена в рублях за 1 единицу в сутки</small>
+        </div>
+        
+        <div class="form-group">
+            <label><i class="fas fa-image"></i> Фото товара</label>
+            <input type="file" name="photo" class="form-control" accept="image/*">
+            {% if item and item.photo %}
+                <div style="margin-top: 0.75rem;">
+                    <div style="display: flex; align-items: center; gap: 0.5rem;">
+                        <img src="/static/uploads/{{ item.photo }}" style="width: 80px; height: 80px; object-fit: cover; border-radius: 0.5rem;">
+                        <span style="font-size: 0.75rem; color: var(--gray-500);">Текущее фото: {{ item.photo }}</span>
+                    </div>
+                </div>
+            {% endif %}
+            <small style="color: var(--gray-500);">Рекомендуемый размер: 800x800px. Поддерживаются JPG, PNG, GIF</small>
+        </div>
+        
+        <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+            <button type="submit" class="btn btn-primary">
+                <i class="fas fa-save"></i> {% if item %}Сохранить изменения{% else %}Добавить товар{% endif %}
+            </button>
+            <a href="/admin/items" class="btn btn-secondary">
+                <i class="fas fa-times"></i> Отмена
+            </a>
+        </div>
+    </form>
+</div>
+{% endblock %}
